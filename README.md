@@ -25,7 +25,7 @@ Add the GitHub repository to your store's `composer.json`, then require a releas
 ```
 
 ```sh
-composer require risobuddy/laravel-connector:^0.1
+composer require risobuddy/laravel-connector:^0.2
 ```
 
 The service provider is discovered automatically. To change the defaults, publish the configuration:
@@ -129,7 +129,7 @@ The full example, on Eloquent models, is in [`workbench/app/RisoBuddy/ShopAdapte
 
 ### What the connector does for you
 
-- Checks every request's signature (HMAC-SHA256 of the raw body, five-minute clock window, both secrets during a rotation).
+- Checks every request's signature (HMAC-SHA256 of the raw body, five-minute clock window).
 - Refuses unsigned requests on the order routes, and on every route with `RISOBUDDY_REQUIRE_SIGNATURE=true`.
 - Validates RisoBuddy's requests and **your adapter's answers** against the contract. An answer with a mistake becomes `500 internal_error` naming the field, instead of a wrong card in the chat.
 - Drops search results that break the same-variant rule, and the product itself from similar products.
@@ -145,7 +145,6 @@ The full example, on Eloquent models, is in [`workbench/app/RisoBuddy/ShopAdapte
 | Key | Environment | Default | |
 | --- | ----------- | ------- | - |
 | `secret` | `RISOBUDDY_SECRET` | required | The secret from the dashboard |
-| `previous_secret` | `RISOBUDDY_PREVIOUS_SECRET` | | The old secret during a rotation |
 | `adapter` | `RISOBUDDY_ADAPTER` | | Your adapter class, or bind `StoreAdapter` yourself |
 | `path` | `RISOBUDDY_PATH` | `''` | Prefix of the routes, such as `api` |
 | `middleware` | | `[]` | Extra middleware for the routes |
@@ -160,16 +159,9 @@ The full example, on Eloquent models, is in [`workbench/app/RisoBuddy/ShopAdapte
 
 Order answers and rate limits live in the cache store. With several servers, use a shared store that supports locks (redis, database, memcached), as most Laravel deployments already do. The `array` store forgets everything after each request and must not be used. Behind a proxy or load balancer, configure Laravel's `TrustProxies` so the rate limiter sees the client's address.
 
-## Secret rotation
+## Changing the secret
 
-When you press **New secret** in the dashboard, RisoBuddy keeps using the old secret for 24 hours. Deploy with both, then remove the old one:
-
-```dotenv
-RISOBUDDY_SECRET=the-new-secret
-RISOBUDDY_PREVIOUS_SECRET=the-old-secret
-```
-
-Run `php artisan config:cache` again if you cache configuration.
+Press **New secret** in the dashboard and put the new value in `RISOBUDDY_SECRET`. For 24 hours RisoBuddy falls back to the old secret when your store refuses the new one, so you have a day to deploy the change. Run `php artisan config:cache` again if you cache configuration.
 
 ## Testing on your machine
 
@@ -204,7 +196,7 @@ composer example        # builds the SQLite database and serves http://localhost
 RISOBUDDY_SECRET=example-secret-0123456789 npx -p @risobuddy/store-connector risobuddy-contract-test --url http://localhost:4100 --create-orders
 ```
 
-Until the npm package is published, run the suite from the Node connector's GitHub release: `RISOBUDDY_SECRET=example-secret-0123456789 npx -y -p https://github.com/notionhive-tech/risobuddy-node-store-connector/releases/download/v0.1.1/risobuddy-store-connector-0.1.1.tgz risobuddy-contract-test --url http://localhost:4100 --create-orders`.
+Until the npm package is published, run the suite from the Node connector's GitHub release: `RISOBUDDY_SECRET=example-secret-0123456789 npx -y -p https://github.com/notionhive-tech/risobuddy-node-store-connector/releases/download/v0.2.0/risobuddy-store-connector-0.2.0.tgz risobuddy-contract-test --url http://localhost:4100 --create-orders`.
 
 To try it with RisoBuddy, connect it in the dashboard as a **Laravel** store at `http://localhost:4100` (outside production RisoBuddy accepts `http://localhost`), put the secret the dashboard shows in `RISOBUDDY_SECRET` in [`testbench.yaml`](testbench.yaml), and start `composer example` again.
 

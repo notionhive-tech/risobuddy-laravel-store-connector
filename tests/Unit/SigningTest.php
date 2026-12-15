@@ -30,7 +30,7 @@ class SigningTest extends TestCase
             Signing::sign($vector['secret'], $vector['timestamp'], $vector['method'], $vector['path'], $vector['body']),
         );
         $this->assertTrue(Signing::verify(
-            [$vector['secret']],
+            $vector['secret'],
             $vector['signature'],
             (string) $vector['timestamp'],
             $vector['method'],
@@ -40,24 +40,25 @@ class SigningTest extends TestCase
         ));
     }
 
-    public function test_accepts_either_secret_during_a_rotation(): void
+    public function test_refuses_a_wrong_or_empty_secret(): void
     {
-        $signature = Signing::sign('old-secret', 1_700_000_000, 'GET', '/risobuddy/v1/health');
+        $signature = Signing::sign('secret', 1_700_000_000, 'GET', '/risobuddy/v1/health');
 
-        $this->assertTrue(Signing::verify(['new-secret', 'old-secret'], $signature, '1700000000', 'GET', '/risobuddy/v1/health', '', now: 1_700_000_000));
-        $this->assertFalse(Signing::verify(['new-secret'], $signature, '1700000000', 'GET', '/risobuddy/v1/health', '', now: 1_700_000_000));
+        $this->assertTrue(Signing::verify('secret', $signature, '1700000000', 'GET', '/risobuddy/v1/health', '', now: 1_700_000_000));
+        $this->assertFalse(Signing::verify('other', $signature, '1700000000', 'GET', '/risobuddy/v1/health', '', now: 1_700_000_000));
+        $this->assertFalse(Signing::verify('', $signature, '1700000000', 'GET', '/risobuddy/v1/health', '', now: 1_700_000_000));
     }
 
     public function test_refuses_old_timestamps_and_changed_requests(): void
     {
         $signature = Signing::sign('secret', 1_700_000_000, 'POST', '/risobuddy/v1/orders', '{"a":1}');
-        $verify = fn (string $timestamp, string $body, int $now) => Signing::verify(['secret'], $signature, $timestamp, 'POST', '/risobuddy/v1/orders', $body, $now);
+        $verify = fn (string $timestamp, string $body, int $now) => Signing::verify('secret', $signature, $timestamp, 'POST', '/risobuddy/v1/orders', $body, $now);
 
         $this->assertTrue($verify('1700000000', '{"a":1}', 1_700_000_300));
         $this->assertFalse($verify('1700000000', '{"a":1}', 1_700_000_301), 'more than five minutes late');
         $this->assertFalse($verify('1700000000', '{"a":2}', 1_700_000_000), 'body changed');
         $this->assertFalse($verify('1700000000 ', '{"a":1}', 1_700_000_000), 'timestamp not a number');
         $this->assertFalse($verify("1700000000\n", '{"a":1}', 1_700_000_000), 'timestamp with a newline');
-        $this->assertFalse(Signing::verify(['secret'], null, '1700000000', 'POST', '/risobuddy/v1/orders', '{"a":1}', 1_700_000_000));
+        $this->assertFalse(Signing::verify('secret', null, '1700000000', 'POST', '/risobuddy/v1/orders', '{"a":1}', 1_700_000_000));
     }
 }

@@ -14,7 +14,7 @@ class AccessTest extends TestCase
             ->assertHeader('Content-Type', 'application/json; charset=utf-8')
             ->assertExactJson([
                 'contractVersion' => '1.0.0',
-                'connector' => ['name' => 'risobuddy/laravel-connector', 'version' => '0.1.0'],
+                'connector' => ['name' => 'risobuddy/laravel-connector', 'version' => '0.2.0'],
                 'platform' => ['name' => 'laravel', 'version' => app()->version()],
                 'features' => ['search', 'similar', 'delivery_options', 'cod_orders', 'order_status'],
                 'publicProducts' => true,
@@ -50,14 +50,6 @@ class AccessTest extends TestCase
 
         $this->contract('POST', '/products/search', raw: '{"query":"hoodie"}', secret: null, headers: $headers)->assertUnauthorized();
         $this->contract('POST', '/products/search', raw: '{"query":"shirt"}', secret: null, headers: $headers)->assertOk();
-    }
-
-    public function test_the_previous_secret_works_during_a_rotation(): void
-    {
-        config(['risobuddy.secret' => 'new-secret-0123456789', 'risobuddy.previous_secret' => self::SECRET]);
-
-        $this->contract('POST', '/orders/delivery-options', ['items' => [['productId' => '104', 'variantId' => '104', 'quantity' => 1]]])->assertOk();
-        $this->contract('GET', '/catalog', secret: 'new-secret-0123456789')->assertOk();
     }
 
     public function test_require_signature_closes_the_product_routes(): void

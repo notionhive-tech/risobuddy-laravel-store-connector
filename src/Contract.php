@@ -14,7 +14,7 @@ final class Contract
     /** Reported in `health`, so RisoBuddy can warn about old connectors. Equal to the release tag. */
     public const CONNECTOR_NAME = 'risobuddy/laravel-connector';
 
-    public const CONNECTOR_VERSION = '0.1.0';
+    public const CONNECTOR_VERSION = '0.2.0';
 
     public const FEATURES = [
         'search',

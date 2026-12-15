@@ -29,14 +29,12 @@ final class Signing
     }
 
     /**
-     * Any of the secrets (two during a rotation), a timestamp within five minutes, and a
-     * constant-time comparison.
+     * The right secret, a timestamp within five minutes, and a constant-time comparison.
      *
-     * @param  list<string>  $secrets
      * @param  int|null  $now  Unix seconds; for tests.
      */
     public static function verify(
-        array $secrets,
+        string $secret,
         ?string $signature,
         ?string $timestamp,
         string $method,
@@ -51,18 +49,10 @@ final class Signing
         if (abs(($now ?? time()) - $time) > self::MAX_CLOCK_SKEW_SECONDS) {
             return false;
         }
-        $given = $signature ?? '';
-        $valid = false;
-        // Every secret is tried, so the time taken does not tell which one matched.
-        foreach ($secrets as $secret) {
-            if ($secret === '') {
-                continue;
-            }
-            if (hash_equals(self::sign($secret, $time, $method, $path, $rawBody), $given)) {
-                $valid = true;
-            }
+        if ($secret === '') {
+            return false;
         }
 
-        return $valid;
+        return hash_equals(self::sign($secret, $time, $method, $path, $rawBody), $signature ?? '');
     }
 }

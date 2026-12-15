@@ -28,11 +28,8 @@ class AuthenticateRisoBuddy
 
     public function handle(Request $request, Closure $next, string $access = 'public', ?string $feature = null): Response
     {
-        $secrets = array_values(array_filter(array_map(
-            fn ($secret) => trim((string) $secret),
-            [$this->config->get('risobuddy.secret'), $this->config->get('risobuddy.previous_secret')],
-        )));
-        if ($secrets === []) {
+        $secret = trim((string) $this->config->get('risobuddy.secret'));
+        if ($secret === '') {
             report(new RuntimeException('RisoBuddy connector: RISOBUDDY_SECRET is not set'));
 
             return ContractResponse::error(new ContractError('internal_error', 'The connector has no secret'));
@@ -40,7 +37,7 @@ class AuthenticateRisoBuddy
 
         $signature = $request->headers->get(Signing::SIGNATURE_HEADER);
         $signed = $signature !== null && Signing::verify(
-            secrets: $secrets,
+            secret: $secret,
             signature: $signature,
             timestamp: $request->headers->get(Signing::TIMESTAMP_HEADER),
             method: $request->getMethod(),

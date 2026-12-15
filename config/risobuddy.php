@@ -3,12 +3,10 @@
 return [
 
     /*
-    | The secret from the RisoBuddy dashboard (Store → Connect). During a rotation, put the new
-    | one in RISOBUDDY_SECRET and the old one in RISOBUDDY_PREVIOUS_SECRET for 24 hours.
+    | The secret from the RisoBuddy dashboard (Store → Connect). After "New secret", replace it
+    | within 24 hours: RisoBuddy falls back to the old secret until then.
     */
     'secret' => env('RISOBUDDY_SECRET'),
-
-    'previous_secret' => env('RISOBUDDY_PREVIOUS_SECRET'),
 
     /*
     | Your adapter class, implementing RisoBuddy\Connector\Adapter\StoreAdapter. It is resolved
