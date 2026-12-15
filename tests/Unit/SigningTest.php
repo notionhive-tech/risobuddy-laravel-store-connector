@@ -11,7 +11,7 @@ class SigningTest extends TestCase
     /** @return iterable<string, array{array<string, mixed>}> */
     public static function vectors(): iterable
     {
-        $file = json_decode(file_get_contents(__DIR__.'/../fixtures/signing-vectors.json'), true, flags: JSON_THROW_ON_ERROR);
+        $file = json_decode(file_get_contents(__DIR__.'/../Fixtures/signing-vectors.json'), true, flags: JSON_THROW_ON_ERROR);
         foreach ($file['vectors'] as $vector) {
             yield $vector['name'] => [$vector];
         }

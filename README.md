@@ -206,4 +206,4 @@ To try it with RisoBuddy, connect it in the dashboard as a **Laravel** store at 
 composer test           # PHPUnit: unit tests and the routes against the example shop
 ```
 
-Keep `src/Contract.php` and `src/Schema.php` equal to the contract (`risobuddy-store.v1.openapi.yaml` in the backend) and to the Node connector, and `Contract::CONNECTOR_VERSION` equal to the release tag. `tests/fixtures/signing-vectors.json` is a copy of the shared signing values. After a release, update `LATEST_CONNECTORS` in the backend's `store-connection.service.ts`.
+Keep `src/Contract.php` and `src/Schema.php` equal to the contract (`risobuddy-store.v1.openapi.yaml` in the backend) and to the Node connector, and `Contract::CONNECTOR_VERSION` equal to the release tag. `tests/Fixtures/signing-vectors.json` is a copy of the shared signing values. After a release, update `LATEST_CONNECTORS` in the backend's `store-connection.service.ts`.
