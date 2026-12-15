@@ -204,7 +204,7 @@ composer example        # builds the SQLite database and serves http://localhost
 RISOBUDDY_SECRET=example-secret-0123456789 npx -p @risobuddy/store-connector risobuddy-contract-test --url http://localhost:4100 --create-orders
 ```
 
-Until the npm package is published, run the suite from the Node connector's GitHub release: `RISOBUDDY_SECRET=example-secret-0123456789 npx -y -p https://github.com/notionhive-tech/risobuddy-node-store-connector/releases/download/v0.1.0/risobuddy-store-connector-0.1.0.tgz risobuddy-contract-test --url http://localhost:4100 --create-orders`.
+Until the npm package is published, run the suite from the Node connector's GitHub release: `RISOBUDDY_SECRET=example-secret-0123456789 npx -y -p https://github.com/notionhive-tech/risobuddy-node-store-connector/releases/download/v0.1.1/risobuddy-store-connector-0.1.1.tgz risobuddy-contract-test --url http://localhost:4100 --create-orders`.
 
 To try it with RisoBuddy, connect it in the dashboard as a **Laravel** store at `http://localhost:4100` (outside production RisoBuddy accepts `http://localhost`), put the secret the dashboard shows in `RISOBUDDY_SECRET` in [`testbench.yaml`](testbench.yaml), and start `composer example` again.
 
