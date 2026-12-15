@@ -1,0 +1,29 @@
+# The example store: a small clothing and home shop in Dhaka, as a Laravel application with
+# Eloquent models, served by Testbench. `composer example` builds the database and serves it.
+laravel: '@testbench'
+
+providers:
+  - RisoBuddy\Connector\RisoBuddyServiceProvider
+
+migrations:
+  - workbench/database/migrations
+
+seeders:
+  - Workbench\Database\Seeders\DatabaseSeeder
+
+env:
+  - APP_NAME="RisoBuddy example shop"
+  - DB_CONNECTION=sqlite
+  - CACHE_STORE=file
+  - RISOBUDDY_ADAPTER=Workbench\App\RisoBuddy\ShopAdapter
+  # The secret the RisoBuddy dashboard shows when you connect the shop.
+  - RISOBUDDY_SECRET=example-secret-0123456789
+
+workbench:
+  start: '/'
+  install: false
+  discovers:
+    web: true
+  build:
+    - create-sqlite-db
+    - migrate-fresh
