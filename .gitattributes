@@ -1,0 +1,8 @@
+# Left out of the package Composer downloads from GitHub: stores need only src/, config/ and routes/.
+/.github export-ignore
+/tests export-ignore
+/workbench export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/phpunit.xml export-ignore
+/testbench.yaml export-ignore

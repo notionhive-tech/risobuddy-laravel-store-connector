@@ -14,21 +14,19 @@ composer require risobuddy/laravel-connector
 
 ### Before the package is on Packagist
 
-Point Composer at a copy of this folder, or at its git repository, in your store's `composer.json`:
+Add the GitHub repository to your store's `composer.json`, then require a release:
 
 ```json
 {
   "repositories": [
-    { "type": "path", "url": "../risobuddy-laravel-connector", "options": { "symlink": false } }
+    { "type": "vcs", "url": "https://github.com/notionhive-tech/risobuddy-laravel-store-connector" }
   ]
 }
 ```
 
 ```sh
-composer require "risobuddy/laravel-connector:@dev"
+composer require risobuddy/laravel-connector:^0.1
 ```
-
-With a git repository instead, use `{ "type": "vcs", "url": "https://github.com/notionhive-tech/risobuddy-laravel-store-connector.git" }` and require a tag, such as `composer require risobuddy/laravel-connector:^0.1`. A private repository needs a GitHub token in Composer's `auth.json` on the server.
 
 The service provider is discovered automatically. To change the defaults, publish the configuration:
 
@@ -206,7 +204,7 @@ composer example        # builds the SQLite database and serves http://localhost
 RISOBUDDY_SECRET=example-secret-0123456789 npx -p @risobuddy/store-connector risobuddy-contract-test --url http://localhost:4100 --create-orders
 ```
 
-Until the npm package is published, run the suite from the connector tarball you were given (see the Node connector's README, "Before the package is on npm"): `RISOBUDDY_SECRET=... npx -p /path/to/risobuddy-store-connector-0.1.0.tgz risobuddy-contract-test --url http://localhost:8000 --create-orders`.
+Until the npm package is published, run the suite from the Node connector's GitHub release: `RISOBUDDY_SECRET=example-secret-0123456789 npx -y -p https://github.com/notionhive-tech/risobuddy-node-store-connector/releases/download/v0.1.0/risobuddy-store-connector-0.1.0.tgz risobuddy-contract-test --url http://localhost:4100 --create-orders`.
 
 To try it with RisoBuddy, connect it in the dashboard as a **Laravel** store at `http://localhost:4100` (outside production RisoBuddy accepts `http://localhost`), put the secret the dashboard shows in `RISOBUDDY_SECRET` in [`testbench.yaml`](testbench.yaml), and start `composer example` again.
 
